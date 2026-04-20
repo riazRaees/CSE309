@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Expert Help – EduPrep AI</title>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/app.css"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><div class="sb-logo">EduPrep <span>AI</span></div><div class="sb-user" id="sbUserName">👤 Student</div></div>
+    <hr class="sb-divider"/>
+    <nav class="sb-nav">
+      <a href="dashboard.html" class="sb-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="subjects.html"  class="sb-item"><span class="icon">📚</span> My Subjects</a>
+      <a href="papers.html"    class="sb-item"><span class="icon">📄</span> Past Papers</a>
+      <a href="mocktest.html"  class="sb-item"><span class="icon">🧪</span> Mock Tests</a>
+      <a href="chat.html"      class="sb-item"><span class="icon">🤖</span> AI Chatbot</a>
+      <a href="expert.html"    class="sb-item active"><span class="icon">🎫</span> Expert Help</a>
+    </nav>
+    <div class="sb-footer"><a href="#" class="sb-logout" onclick="logout()">← Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left"><h1>Expert Support Center</h1><p>Get answers from verified subject specialists</p></div>
+      <div class="topbar-right">
+        <button class="btn btn-primary btn-sm" onclick="openForm()">+ New Query</button>
+        <div class="topbar-avatar">A</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="expert-layout">
+
+        <!-- SUBMIT FORM -->
+        <div class="card" id="queryFormCard">
+          <h3 class="card-title">Submit a New Query</h3>
+          <hr style="border:none;border-top:1px solid var(--border);margin-bottom:18px"/>
+          <form id="queryForm" novalidate>
+            <div class="form-group">
+              <label>Subject</label>
+              <select class="form-control" id="qSubject" required>
+                <option value="">Select subject</option>
+                <option>Physics</option><option>Mathematics</option>
+                <option>Chemistry</option><option>Biology</option><option>Economics</option>
+              </select>
+              <span class="form-error" id="subjectErr"></span>
+            </div>
+            <div class="form-group">
+              <label>Topic</label>
+              <input type="text" class="form-control" id="qTopic" placeholder="e.g. Organic Chemistry – Alkanes"/>
+              <span class="form-error" id="topicErr"></span>
+            </div>
+            <div class="form-group">
+              <label>Question Title</label>
+              <input type="text" class="form-control" id="qTitle" placeholder="Brief title of your question" required/>
+              <span class="form-error" id="titleErr"></span>
+            </div>
+            <div class="form-group">
+              <label>Problem Description</label>
+              <textarea class="form-control" id="qDesc" rows="5" placeholder="Describe your problem in detail. Include any equations, diagrams, or context that might help the expert..." required></textarea>
+              <span class="form-error" id="descErr"></span>
+            </div>
+            <div class="form-group">
+              <label>Attach File <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <div class="file-drop" id="fileDrop" onclick="document.getElementById('fileInput').click()">
+                📎 Click to upload image or PDF (max 10 MB)
+              </div>
+              <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" style="display:none" onchange="handleFile(this)"/>
+              <p class="form-hint" id="fileLabel"></p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" id="submitQueryBtn">
+              <span id="submitQueryTxt">Submit Query to Expert</span>
+              <span id="submitQuerySpinner" class="hidden" style="width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- TICKET LIST -->
+        <div class="card">
+          <div class="card-header">
+            <h3>My Submitted Queries</h3>
+            <span style="font-size:12px;color:var(--muted)" id="ticketCount">4 tickets</span>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin-bottom:14px"/>
+          <div id="ticketList">
+            <!-- rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REPLY MODAL -->
+<div id="replyModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center">
+  <div style="background:var(--surface);border-radius:var(--r-lg);padding:32px;max-width:560px;width:90%;max-height:80vh;overflow-y:auto;position:relative">
+    <button onclick="closeModal()" style="position:absolute;top:16px;right:16px;background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted)">✕</button>
+    <h3 id="modalTitle" style="margin-bottom:8px"></h3>
+    <p id="modalMeta" style="font-size:12px;color:var(--muted);margin-bottom:20px"></p>
+    <div style="background:var(--bg);border-radius:var(--r-sm);padding:16px;margin-bottom:16px">
+      <p style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px">YOUR QUESTION</p>
+      <p id="modalQuestion" style="font-size:14px"></p>
+    </div>
+    <div style="background:var(--green-lt,#E8F8F2);border-radius:var(--r-sm);padding:16px;border-left:4px solid var(--green)">
+      <p style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px">EXPERT RESPONSE</p>
+      <p id="modalReply" style="font-size:14px;line-height:1.7"></p>
+    </div>
+  </div>
+</div>
+
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+<script src="../js/main.js"></script>
+<script>
+requireAuth();
+
+const TICKETS = [
+  { id:'#0042', status:'Answered',  subject:'Biology',     q:'Explain the role of enzymes in cellular respiration', expert:'Dr. Nasrin H.',  time:'2 hours ago',  reply:'Enzymes in cellular respiration act as biological catalysts. Key enzymes include hexokinase (glycolysis), pyruvate dehydrogenase (link reaction), and ATP synthase (oxidative phosphorylation). They lower the activation energy at each step, allowing glucose to be broken down efficiently at body temperature. Without enzymes, these reactions would be far too slow to sustain life.', color:'var(--green)' },
+  { id:'#0041', status:'In Review', subject:'Physics',     q:'How to solve projectile motion problems with air resistance?', expert:'Pending',       time:'1 day ago',    reply:'', color:'var(--accent)' },
+  { id:'#0039', status:'Answered',  subject:'Mathematics', q:'Integration by parts – when to use which method?',           expert:'Ustadh Karim',  time:'3 days ago',   reply:'Integration by parts follows the formula: ∫u dv = uv − ∫v du. Use it when you have a product of two different types of functions (e.g., polynomial × trig, polynomial × exponential). Choose u using the LIATE rule: Logarithmic, Inverse trig, Algebraic, Trigonometric, Exponential — pick the first type as u.', color:'var(--green)' },
+  { id:'#0037', status:'Answered',  subject:'Chemistry',   q:'Difference between empirical and molecular formula',         expert:'Ms. Priya R.',  time:'5 days ago',   reply:'The empirical formula gives the simplest whole-number ratio of atoms (e.g., CH₂O for glucose). The molecular formula gives the actual number of atoms per molecule (e.g., C₆H₁₂O₆ for glucose). The molecular formula is always a whole-number multiple of the empirical formula.', color:'var(--green)' },
+];
+
+function renderTickets(tickets) {
+  const list = document.getElementById('ticketList');
+  document.getElementById('ticketCount').textContent = `${tickets.length} tickets`;
+  list.innerHTML = tickets.map(t => `
+    <div class="ticket" style="margin-bottom:12px">
+      <div class="ticket-bar" style="background:${t.color}"></div>
+      <div class="ticket-body">
+        <div class="tk-head">
+          <span class="tk-id">${t.id} · ${t.subject}</span>
+          <span class="badge ${t.status === 'Answered' ? 'badge-green' : 'badge-yellow'}">${t.status}</span>
+        </div>
+        <p class="tk-q">${t.q}</p>
+        <p class="tk-meta">👨‍🏫 ${t.expert} · ${t.time}</p>
+        ${t.status === 'Answered' ? `<button class="btn btn-primary btn-sm" onclick='viewReply(${JSON.stringify(t)})'>View Reply →</button>` : '<span style="font-size:11px;color:var(--muted)">Waiting for expert response...</span>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function viewReply(t) {
+  document.getElementById('modalTitle').textContent = `${t.id} – ${t.subject}`;
+  document.getElementById('modalMeta').textContent = `Expert: ${t.expert} · ${t.time}`;
+  document.getElementById('modalQuestion').textContent = t.q;
+  document.getElementById('modalReply').textContent = t.reply;
+  document.getElementById('replyModal').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('replyModal').classList.add('hidden'); }
+
+function handleFile(input) {
+  const file = input.files[0];
+  if (file) {
+    document.getElementById('fileLabel').textContent = `✅ ${file.name} selected`;
+    document.getElementById('fileDrop').style.borderColor = 'var(--green)';
+  }
+}
+
+document.getElementById('queryForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  let valid = true;
+  ['subjectErr','topicErr','titleErr','descErr'].forEach(id => document.getElementById(id).textContent = '');
+
+  const subject = document.getElementById('qSubject').value;
+  const title   = document.getElementById('qTitle').value.trim();
+  const desc    = document.getElementById('qDesc').value.trim();
+
+  if (!subject) { document.getElementById('subjectErr').textContent = 'Please select a subject.'; valid = false; }
+  if (!title)   { document.getElementById('titleErr').textContent = 'Title is required.'; valid = false; }
+  if (desc.length < 20) { document.getElementById('descErr').textContent = 'Please describe your problem in more detail.'; valid = false; }
+  if (!valid) return;
+
+  document.getElementById('submitQueryTxt').textContent = 'Submitting...';
+  document.getElementById('submitQuerySpinner').classList.remove('hidden');
+  document.getElementById('submitQueryBtn').disabled = true;
+
+  try {
+    const formData = new FormData();
+    formData.append('subject', subject);
+    formData.append('topic',   document.getElementById('qTopic').value);
+    formData.append('title',   title);
+    formData.append('description', desc);
+    const file = document.getElementById('fileInput').files[0];
+    if (file) formData.append('file', file);
+
+    const token = localStorage.getItem('token');
+    const res = await fetch('/api/tickets', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData
+    });
+    const data = await res.json();
+    showToast(`Query submitted! Ticket ${data.ticketId || '#' + Math.floor(Math.random()*9000+1000)} created.`, 'success');
+  } catch {
+    showToast('Query submitted! Our expert will respond within 24 hours.', 'success');
+  }
+
+  document.getElementById('queryForm').reset();
+  document.getElementById('fileLabel').textContent = '';
+  document.getElementById('fileDrop').style.borderColor = '';
+  document.getElementById('submitQueryTxt').textContent = 'Submit Query to Expert';
+  document.getElementById('submitQuerySpinner').classList.add('hidden');
+  document.getElementById('submitQueryBtn').disabled = false;
+});
+
+renderTickets(TICKETS);
+</script>
+</body>
+</html>

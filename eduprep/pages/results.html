@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Test Results – EduPrep AI</title>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/app.css"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><div class="sb-logo">EduPrep <span>AI</span></div><div class="sb-user" id="sbUserName">👤 Student</div></div>
+    <hr class="sb-divider"/>
+    <nav class="sb-nav">
+      <a href="dashboard.html" class="sb-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="subjects.html"  class="sb-item"><span class="icon">📚</span> My Subjects</a>
+      <a href="papers.html"    class="sb-item"><span class="icon">📄</span> Past Papers</a>
+      <a href="mocktest.html"  class="sb-item active"><span class="icon">🧪</span> Mock Tests</a>
+      <a href="chat.html"      class="sb-item"><span class="icon">🤖</span> AI Chatbot</a>
+      <a href="expert.html"    class="sb-item"><span class="icon">🎫</span> Expert Help</a>
+    </nav>
+    <div class="sb-footer"><a href="#" class="sb-logout" onclick="logout()">← Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left"><h1>Test Results</h1><p id="resultDate">Physics Paper 1 – MCQ</p></div>
+      <div class="topbar-right"><div class="topbar-avatar">A</div></div>
+    </div>
+
+    <div class="page-body">
+      <!-- Top row -->
+      <div class="results-top">
+        <div class="score-card">
+          <p class="score-lbl">YOUR SCORE</p>
+          <p class="score-val" id="scoreVal">--</p>
+          <p class="score-grade" id="scoreGrade">Grade: --</p>
+          <p class="score-detail" id="scoreDetail">-- / -- correct</p>
+          <div class="rank-badge" id="rankBadge">🏆 --</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Topic Performance</h3>
+          <div class="breakdown-list" id="breakdownList">
+            <!-- rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Review table -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Question Review</h3>
+          <span id="reviewSummary" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="reviewTable">
+            <thead>
+              <tr>
+                <th>Q#</th>
+                <th>Question</th>
+                <th>Your Answer</th>
+                <th>Correct Answer</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="reviewBody"></tbody>
+          </table>
+        </div>
+        <div class="result-actions">
+          <a href="mocktest.html" class="btn btn-primary">🔁 Retake Test</a>
+          <a href="dashboard.html" class="btn btn-outline">← Back to Dashboard</a>
+          <a href="chat.html" class="btn btn-outline">🤖 Review with AI</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+requireAuth();
+
+const raw = localStorage.getItem('lastTestResult');
+const result = raw ? JSON.parse(raw) : null;
+
+function getGrade(pct) {
+  if (pct >= 90) return 'A*';
+  if (pct >= 80) return 'A';
+  if (pct >= 70) return 'B';
+  if (pct >= 60) return 'C';
+  if (pct >= 50) return 'D';
+  return 'U';
+}
+function getRank(pct) {
+  if (pct >= 90) return '🏆 Top 5%';
+  if (pct >= 80) return '🏆 Top 15%';
+  if (pct >= 70) return '⭐ Top 30%';
+  if (pct >= 60) return '📈 Top 50%';
+  return '📚 Keep practicing';
+}
+
+function renderResults(data) {
+  const { answers, score, total, questions } = data;
+  const pct = Math.round((score / total) * 100);
+  const grade = getGrade(pct);
+
+  document.getElementById('scoreVal').textContent = pct + '%';
+  document.getElementById('scoreGrade').textContent = `Grade: ${grade}`;
+  document.getElementById('scoreDetail').textContent = `${score} / ${total} correct · Completed ${new Date().toLocaleDateString()}`;
+  document.getElementById('rankBadge').textContent = getRank(pct);
+  document.getElementById('resultDate').textContent = `Physics Paper 1 – MCQ · ${new Date().toLocaleDateString()}`;
+  document.getElementById('reviewSummary').textContent = `${score} correct, ${total - score} incorrect`;
+
+  // Topic breakdown
+  const topics = {};
+  questions.forEach((q, i) => {
+    if (!topics[q.topic]) topics[q.topic] = { correct: 0, total: 0 };
+    topics[q.topic].total++;
+    if (answers[i] === q.answer) topics[q.topic].correct++;
+  });
+
+  const breakdown = document.getElementById('breakdownList');
+  breakdown.innerHTML = Object.entries(topics).map(([topic, { correct, total: t }]) => {
+    const p = Math.round((correct / t) * 100);
+    const col = p >= 75 ? 'var(--green)' : p >= 50 ? 'var(--accent)' : 'var(--red)';
+    return `
+      <div class="bd-item">
+        <span>${topic}</span>
+        <div class="bd-bar-bg"><div class="bd-bar" style="width:${p}%;background:${col}"></div></div>
+        <span class="bd-pct" style="color:${col}">${p}%</span>
+      </div>`;
+  }).join('');
+
+  // Review table
+  const tbody = document.getElementById('reviewBody');
+  tbody.innerHTML = questions.map((q, i) => {
+    const correct = answers[i] === q.answer;
+    const userAns = answers[i] !== null ? q.options[answers[i]] : '(not answered)';
+    const correctAns = q.options[q.answer];
+    return `<tr>
+      <td><strong>Q${i + 1}</strong></td>
+      <td style="max-width:280px;font-size:13px">${q.text.substring(0, 80)}${q.text.length > 80 ? '…' : ''}</td>
+      <td class="${!correct ? 'wrong-ans' : ''}">${userAns}</td>
+      <td>${correctAns}</td>
+      <td><span class="result-badge ${correct ? 'correct' : 'wrong'}">${correct ? '✓ Correct' : '✗ Wrong'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+if (result) {
+  renderResults(result);
+} else {
+  // Demo fallback if no test was taken
+  renderResults({
+    score: 20, total: 25,
+    answers: Array(25).fill(0),
+    questions: Array(25).fill(null).map((_, i) => ({
+      id: i + 1, topic: ['Mechanics','Waves & Optics','Electricity','Thermal Physics','Nuclear Physics'][i % 5],
+      text: `Sample question ${i + 1} – Physics Paper 1`,
+      options: ['Option A', 'Option B', 'Option C', 'Option D'],
+      answer: 0
+    }))
+  });
+}
+</script>
+</body>
+</html>

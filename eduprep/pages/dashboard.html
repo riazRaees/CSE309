@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard – EduPrep AI</title>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/app.css"/>
+</head>
+<body>
+<div id="sidebarOverlay" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99"></div>
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">EduPrep <span>AI</span></div>
+      <div class="sb-user" id="sbUserName">👤 Student</div>
+      <div class="sb-user" id="sbUserEmail" style="font-size:10px;opacity:.45"></div>
+    </div>
+    <hr class="sb-divider"/>
+    <div class="sb-section-label">Main Menu</div>
+    <nav class="sb-nav">
+      <a href="dashboard.html" class="sb-item active"><span class="icon">📊</span> Dashboard</a>
+      <a href="subjects.html"  class="sb-item"><span class="icon">📚</span> My Subjects</a>
+      <a href="papers.html"    class="sb-item"><span class="icon">📄</span> Past Papers</a>
+      <a href="mocktest.html"  class="sb-item"><span class="icon">🧪</span> Mock Tests</a>
+      <a href="chat.html"      class="sb-item"><span class="icon">🤖</span> AI Chatbot</a>
+      <a href="expert.html"    class="sb-item"><span class="icon">🎫</span> Expert Help</a>
+    </nav>
+    <div class="sb-section-label" style="margin-top:8px">Account</div>
+    <nav class="sb-nav">
+      <a href="#" class="sb-item"><span class="icon">👤</span> Profile</a>
+      <a href="#" class="sb-item"><span class="icon">⚙️</span> Settings</a>
+    </nav>
+    <div class="sb-footer"><a href="#" class="sb-logout" onclick="logout()">← Logout</a></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Dashboard</h1>
+        <p id="greeting">Good morning! 👋</p>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-notif">🔔<div class="dot"></div></div>
+        <div class="topbar-avatar" id="avatarInitial">A</div>
+        <button id="sidebarToggle" class="btn btn-icon btn-outline" style="display:none">☰</button>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- KPI -->
+      <div class="kpi-grid">
+        <div class="kpi-card" style="border-top-color:var(--primary)">
+          <div class="kpi-icon">📚</div>
+          <div><div class="kpi-label">Subjects Enrolled</div><div class="kpi-val">7</div><div class="kpi-sub" style="color:var(--primary)">+2 this month</div></div>
+        </div>
+        <div class="kpi-card" style="border-top-color:var(--green)">
+          <div class="kpi-icon">✅</div>
+          <div><div class="kpi-label">Tests Completed</div><div class="kpi-val">23</div><div class="kpi-sub" style="color:var(--green)">↑ 15% this week</div></div>
+        </div>
+        <div class="kpi-card" style="border-top-color:var(--accent)">
+          <div class="kpi-icon">⭐</div>
+          <div><div class="kpi-label">Average Score</div><div class="kpi-val">78%</div><div class="kpi-sub" style="color:var(--accent)">↑ 6pts improvement</div></div>
+        </div>
+        <div class="kpi-card" style="border-top-color:var(--red)">
+          <div class="kpi-icon">🎫</div>
+          <div><div class="kpi-label">Open Queries</div><div class="kpi-val">2</div><div class="kpi-sub" style="color:var(--red)">1 awaiting reply</div></div>
+        </div>
+      </div>
+
+      <!-- Row 1 -->
+      <div class="dash-row">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Recent Activity</h3><a href="#" style="font-size:12px;color:var(--primary)">View all</a></div>
+          <div class="activity-list">
+            <div class="act-item"><div class="act-icon-wrap">🧪</div><div><div class="act-title">Completed Physics Mock Test</div><div class="act-sub">Score: 82% · 2 hours ago</div></div></div>
+            <div class="act-item"><div class="act-icon-wrap">📄</div><div><div class="act-title">Downloaded Chemistry P2 2023</div><div class="act-sub">Past Paper · Yesterday</div></div></div>
+            <div class="act-item"><div class="act-icon-wrap">🤖</div><div><div class="act-title">AI Chat – Algebra question</div><div class="act-sub">5 messages · 2 days ago</div></div></div>
+            <div class="act-item"><div class="act-icon-wrap">✅</div><div><div class="act-title">Completed Math Chapter 4</div><div class="act-sub">Learning · 3 days ago</div></div></div>
+            <div class="act-item"><div class="act-icon-wrap">🎫</div><div><div class="act-title">Submitted Biology query</div><div class="act-sub">Ticket #0042 · 4 days ago</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Score Trend – Last 6 Tests</h3></div>
+          <div class="chart-wrap">
+            <div class="chart-bars">
+              <div class="bar-wrap"><div class="chart-bar" style="height:65%"><span>65%</span></div><p>T1</p></div>
+              <div class="bar-wrap"><div class="chart-bar" style="height:70%"><span>70%</span></div><p>T2</p></div>
+              <div class="bar-wrap"><div class="chart-bar" style="height:68%"><span>68%</span></div><p>T3</p></div>
+              <div class="bar-wrap"><div class="chart-bar" style="height:75%"><span>75%</span></div><p>T4</p></div>
+              <div class="bar-wrap"><div class="chart-bar" style="height:78%"><span>78%</span></div><p>T5</p></div>
+              <div class="bar-wrap"><div class="chart-bar active" style="height:85%"><span>82%</span></div><p>T6</p></div>
+            </div>
+            <p class="chart-note">↑ Consistent improvement over last 6 tests</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="dash-row">
+        <div class="card">
+          <h3 class="card-title">Quick Actions</h3>
+          <div class="qa-grid">
+            <a href="mocktest.html" class="qa-btn">🧪<span>Start Mock Test</span></a>
+            <a href="papers.html"   class="qa-btn">📄<span>Download Paper</span></a>
+            <a href="chat.html"     class="qa-btn">🤖<span>Ask AI</span></a>
+            <a href="expert.html"   class="qa-btn">🎫<span>Submit Query</span></a>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Upcoming Mock Tests</h3>
+          <div class="upcoming-list">
+            <div class="upcoming-item"><div><p class="up-name">Physics P1 – MCQ</p><p class="up-time">Today, 4:00 PM · 45 mins</p></div><a href="mocktest.html" class="btn btn-primary btn-sm">Start →</a></div>
+            <div class="upcoming-item"><div><p class="up-name">Mathematics P2</p><p class="up-time">Tomorrow, 10:00 AM · 90 mins</p></div><a href="mocktest.html" class="btn btn-primary btn-sm">Start →</a></div>
+            <div class="upcoming-item"><div><p class="up-name">Chemistry Organic</p><p class="up-time">Thu, 2:00 PM · 60 mins</p></div><a href="mocktest.html" class="btn btn-primary btn-sm">Start →</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+requireAuth();
+const user = getUser();
+const hour = new Date().getHours();
+const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+document.getElementById('greeting').textContent = `${greet}, ${user.firstName || 'Student'}! 👋`;
+if (user.firstName) document.getElementById('avatarInitial').textContent = user.firstName[0].toUpperCase();
+</script>
+</body>
+</html>

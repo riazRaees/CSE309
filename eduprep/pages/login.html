@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – EduPrep AI</title>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/auth.css"/>
+</head>
+<body>
+<div class="auth-layout">
+
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="auth-logo">EduPrep <span>AI</span></div>
+    <p class="auth-tagline">Your Smart Study Companion</p>
+    <h2>Welcome Back!</h2>
+    <p>Login to continue your exam preparation journey.</p>
+    <div class="auth-features">
+      <div class="auth-feature"><div class="check">✓</div><p>Access structured learning materials</p></div>
+      <div class="auth-feature"><div class="check">✓</div><p>Download past papers instantly</p></div>
+      <div class="auth-feature"><div class="check">✓</div><p>Take mock tests with auto-grading</p></div>
+      <div class="auth-feature"><div class="check">✓</div><p>Chat with AI for instant academic help</p></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-box">
+      <h2>Sign in to your account</h2>
+      <p class="sub">Don't have an account? <a href="register.html">Sign up free →</a></p>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-icon">
+            <span class="icon">📧</span>
+            <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required autocomplete="email"/>
+          </div>
+          <span class="form-error" id="emailErr"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password <a href="forgot-password.html" class="forgot-link">Forgot password?</a></label>
+          <div class="input-icon">
+            <span class="icon">🔒</span>
+            <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password"/>
+          </div>
+          <span class="form-error" id="passErr"></span>
+        </div>
+
+        <div class="form-group" style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="remember" style="width:16px;height:16px;accent-color:var(--primary)"/>
+          <label for="remember" style="margin:0;font-weight:400;font-size:13px;color:var(--muted)">Remember me for 30 days</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="loginBtn" style="margin-top:4px">
+          <span id="loginBtnText">Login to EduPrep AI</span>
+          <span id="loginSpinner" class="hidden" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite"></span>
+        </button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <button class="google-btn" type="button" onclick="loginWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615Z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18Z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332Z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58Z"/></svg>
+        Continue with Google
+      </button>
+
+      <p class="back-link"><a href="../index.html">← Back to Home</a></p>
+    </div>
+  </div>
+</div>
+
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  let valid = true;
+
+  document.getElementById('emailErr').textContent = '';
+  document.getElementById('passErr').textContent = '';
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    document.getElementById('emailErr').textContent = 'Please enter a valid email address.';
+    document.getElementById('email').classList.add('error');
+    valid = false;
+  }
+  if (!password || password.length < 6) {
+    document.getElementById('passErr').textContent = 'Password must be at least 6 characters.';
+    document.getElementById('password').classList.add('error');
+    valid = false;
+  }
+  if (!valid) return;
+
+  // Show spinner
+  document.getElementById('loginBtnText').textContent = 'Signing in...';
+  document.getElementById('loginSpinner').classList.remove('hidden');
+  document.getElementById('loginBtn').disabled = true;
+
+  try {
+    // ─── CONNECT TO BACKEND HERE ───────────────────────
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      window.location.href = 'dashboard.html';
+    } else {
+      document.getElementById('passErr').textContent = data.message || 'Invalid email or password.';
+    }
+  } catch (err) {
+    // For demo without backend: redirect directly
+    window.location.href = 'dashboard.html';
+  } finally {
+    document.getElementById('loginBtnText').textContent = 'Login to EduPrep AI';
+    document.getElementById('loginSpinner').classList.add('hidden');
+    document.getElementById('loginBtn').disabled = false;
+  }
+});
+
+function loginWithGoogle() {
+  window.location.href = '/api/auth/google';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Chatbot – EduPrep AI</title>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/app.css"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><div class="sb-logo">EduPrep <span>AI</span></div><div class="sb-user" id="sbUserName">👤 Student</div></div>
+    <hr class="sb-divider"/>
+    <nav class="sb-nav">
+      <a href="dashboard.html" class="sb-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="subjects.html"  class="sb-item"><span class="icon">📚</span> My Subjects</a>
+      <a href="papers.html"    class="sb-item"><span class="icon">📄</span> Past Papers</a>
+      <a href="mocktest.html"  class="sb-item"><span class="icon">🧪</span> Mock Tests</a>
+      <a href="chat.html"      class="sb-item active"><span class="icon">🤖</span> AI Chatbot</a>
+      <a href="expert.html"    class="sb-item"><span class="icon">🎫</span> Expert Help</a>
+    </nav>
+    <div class="sb-footer"><a href="#" class="sb-logout" onclick="logout()">← Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>AI Academic Assistant</h1>
+        <p style="color:var(--green)">● Online – Ready to help</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-outline btn-sm" onclick="clearChat()">🗑 Clear Chat</button>
+        <div class="topbar-avatar">A</div>
+      </div>
+    </div>
+
+    <div class="chat-wrap">
+      <!-- Suggested prompts -->
+      <div id="suggestionsBar" style="padding:12px 28px;display:flex;gap:8px;flex-wrap:wrap;background:var(--bg);border-bottom:1px solid var(--border)">
+        <span style="font-size:12px;color:var(--muted);align-self:center">Try:</span>
+        <button class="btn btn-outline btn-sm" onclick="sendSuggestion(this)">Explain Newton's laws</button>
+        <button class="btn btn-outline btn-sm" onclick="sendSuggestion(this)">How does photosynthesis work?</button>
+        <button class="btn btn-outline btn-sm" onclick="sendSuggestion(this)">Integration by parts explained</button>
+        <button class="btn btn-outline btn-sm" onclick="sendSuggestion(this)">What is potential difference?</button>
+      </div>
+
+      <div class="chat-area" id="chatArea">
+        <div class="chat-msg bot">
+          <div class="msg-label">🤖 EduPrep AI</div>
+          <div class="msg-bubble bot">Hello! I'm your EduPrep AI academic assistant. I can help you with any O/A Level subject — Physics, Mathematics, Chemistry, Biology, Economics and more.<br/><br/>What would you like to learn today?</div>
+          <span class="msg-time">Just now</span>
+        </div>
+      </div>
+
+      <div class="chat-input-bar">
+        <textarea class="chat-input" id="chatInput" placeholder="Ask anything about your O/A Level subjects..." rows="1"></textarea>
+        <button class="btn btn-primary" id="sendBtn" onclick="sendMessage()">Send →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+requireAuth();
+
+function now() {
+  return new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+}
+
+function appendMsg(role, text) {
+  const area = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  div.innerHTML = `
+    <div class="msg-label ${role === 'user' ? 'user' : ''}">${role === 'user' ? 'You' : '🤖 EduPrep AI'}</div>
+    <div class="msg-bubble ${role}">${text.replace(/\n/g,'<br/>')}</div>
+    <span class="msg-time">${now()}</span>
+  `;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const area = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = 'chat-msg bot';
+  div.id = 'typingIndicator';
+  div.innerHTML = `<div class="msg-label">🤖 EduPrep AI</div><div class="msg-bubble bot"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function removeTyping() {
+  document.getElementById('typingIndicator')?.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+
+  appendMsg('user', msg);
+  showTyping();
+
+  try {
+    // ─── BACKEND CALL ─────────────────────────────
+    const data = await api('/chat/message', 'POST', { message: msg });
+    removeTyping();
+    if (data?.reply) {
+      appendMsg('bot', data.reply);
+    } else {
+      // Fallback demo response
+      appendMsg('bot', `That's a great question about "${msg}"!\n\nFor O/A Level purposes:\n• This concept is tested in Section B of most papers\n• Key formula to remember and practice\n• I recommend practicing 3-5 past paper questions on this topic\n\nWould you like me to explain further or provide a worked example?`);
+    }
+  } catch {
+    removeTyping();
+    appendMsg('bot', 'I\'m having trouble connecting right now. Please check your connection and try again.');
+  }
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function sendSuggestion(btn) {
+  document.getElementById('chatInput').value = btn.textContent;
+  sendMessage();
+}
+
+function clearChat() {
+  if (confirm('Clear chat history?')) {
+    document.getElementById('chatArea').innerHTML = '';
+    appendMsg('bot', 'Chat cleared! How can I help you today?');
+  }
+}
+
+// Auto-resize textarea
+document.getElementById('chatInput').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+document.getElementById('chatInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+</script>
+</body>
+</html>

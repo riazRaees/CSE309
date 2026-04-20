@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register – EduPrep AI</title>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/auth.css"/>
+</head>
+<body>
+<div class="auth-layout">
+
+  <div class="auth-left">
+    <div class="auth-logo">EduPrep <span>AI</span></div>
+    <p class="auth-tagline">Your Smart Study Companion</p>
+    <h2>Start Your Journey!</h2>
+    <p>Create a free account and get instant access to all study resources.</p>
+    <div class="auth-features">
+      <div class="auth-feature"><div class="check">✓</div><p>Free access to 500+ past papers</p></div>
+      <div class="auth-feature"><div class="check">✓</div><p>Unlimited AI chatbot sessions</p></div>
+      <div class="auth-feature"><div class="check">✓</div><p>Track your performance with analytics</p></div>
+      <div class="auth-feature"><div class="check">✓</div><p>Expert help for tough questions</p></div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-box">
+      <h2>Create your account</h2>
+      <p class="sub">Already have an account? <a href="login.html">Sign in →</a></p>
+
+      <form id="registerForm" novalidate>
+        <div class="fields-row">
+          <div class="form-group">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" class="form-control" placeholder="Arif" required/>
+            <span class="form-error" id="firstNameErr"></span>
+          </div>
+          <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" class="form-control" placeholder="Rahman" required/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-icon">
+            <span class="icon">📧</span>
+            <input type="email" id="email" class="form-control" placeholder="you@example.com" required/>
+          </div>
+          <span class="form-error" id="emailErr"></span>
+        </div>
+
+        <div class="fields-row">
+          <div class="form-group">
+            <label for="level">Study Level</label>
+            <select id="level" class="form-control" required>
+              <option value="">Select level</option>
+              <option value="o-level">O Level</option>
+              <option value="a-level">A Level</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="country">Country</label>
+            <select id="country" class="form-control">
+              <option value="">Select country</option>
+              <option value="BD">Bangladesh</option>
+              <option value="PK">Pakistan</option>
+              <option value="NG">Nigeria</option>
+              <option value="MY">Malaysia</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-icon">
+            <span class="icon">🔒</span>
+            <input type="password" id="password" class="form-control" placeholder="Min. 8 characters" required oninput="checkStrength(this.value)"/>
+          </div>
+          <div class="pw-strength"><div class="pw-strength-fill" id="strengthFill" style="width:0"></div></div>
+          <p class="form-hint" id="strengthLabel">Enter a password</p>
+          <span class="form-error" id="passErr"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <div class="input-icon">
+            <span class="icon">🔒</span>
+            <input type="password" id="confirmPassword" class="form-control" placeholder="Re-enter password" required/>
+          </div>
+          <span class="form-error" id="confirmErr"></span>
+        </div>
+
+        <div class="form-group" style="display:flex;align-items:flex-start;gap:8px">
+          <input type="checkbox" id="terms" style="width:16px;height:16px;margin-top:3px;accent-color:var(--primary)" required/>
+          <label for="terms" style="margin:0;font-weight:400;font-size:13px;color:var(--muted)">I agree to the <a href="#" style="color:var(--primary)">Terms of Service</a> and <a href="#" style="color:var(--primary)">Privacy Policy</a></label>
+        </div>
+        <span class="form-error" id="termsErr"></span>
+
+        <button type="submit" class="btn btn-primary btn-full" id="registerBtn">
+          <span id="registerBtnText">Create Account</span>
+          <span id="registerSpinner" class="hidden" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite"></span>
+        </button>
+      </form>
+
+      <div class="divider">or</div>
+      <button class="google-btn" type="button">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615Z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18Z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332Z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58Z"/></svg>
+        Sign up with Google
+      </button>
+      <p class="back-link"><a href="../index.html">← Back to Home</a></p>
+    </div>
+  </div>
+</div>
+
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+<script>
+function checkStrength(pw) {
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const config = [
+    { w: '0%', bg: '', text: 'Enter a password' },
+    { w: '25%', bg: 'var(--red)', text: 'Weak' },
+    { w: '50%', bg: 'var(--accent)', text: 'Fair' },
+    { w: '75%', bg: 'var(--green)', text: 'Good' },
+    { w: '100%', bg: 'var(--green)', text: 'Strong ✓' },
+  ];
+  fill.style.width = config[score].w;
+  fill.style.background = config[score].bg;
+  label.textContent = config[score].text;
+}
+
+document.getElementById('registerForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  let valid = true;
+  ['firstNameErr','emailErr','passErr','confirmErr','termsErr'].forEach(id => document.getElementById(id).textContent = '');
+
+  const firstName = document.getElementById('firstName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const confirm = document.getElementById('confirmPassword').value;
+  const terms = document.getElementById('terms').checked;
+
+  if (!firstName) { document.getElementById('firstNameErr').textContent = 'First name is required.'; valid = false; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { document.getElementById('emailErr').textContent = 'Enter a valid email.'; valid = false; }
+  if (password.length < 8) { document.getElementById('passErr').textContent = 'Password must be at least 8 characters.'; valid = false; }
+  if (password !== confirm) { document.getElementById('confirmErr').textContent = 'Passwords do not match.'; valid = false; }
+  if (!terms) { document.getElementById('termsErr').textContent = 'You must agree to the terms.'; valid = false; }
+  if (!valid) return;
+
+  document.getElementById('registerBtnText').textContent = 'Creating account...';
+  document.getElementById('registerSpinner').classList.remove('hidden');
+  document.getElementById('registerBtn').disabled = true;
+
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        email, password,
+        level: document.getElementById('level').value,
+        country: document.getElementById('country').value
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      window.location.href = 'dashboard.html';
+    } else {
+      document.getElementById('emailErr').textContent = data.message || 'Registration failed.';
+    }
+  } catch {
+    window.location.href = 'dashboard.html';
+  } finally {
+    document.getElementById('registerBtnText').textContent = 'Create Account';
+    document.getElementById('registerSpinner').classList.add('hidden');
+    document.getElementById('registerBtn').disabled = false;
+  }
+});
+</script>
+</body>
+</html>

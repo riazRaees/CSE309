@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Past Papers – EduPrep AI</title>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/app.css"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><div class="sb-logo">EduPrep <span>AI</span></div><div class="sb-user" id="sbUserName">👤 Student</div></div>
+    <hr class="sb-divider"/>
+    <nav class="sb-nav">
+      <a href="dashboard.html" class="sb-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="subjects.html"  class="sb-item"><span class="icon">📚</span> My Subjects</a>
+      <a href="papers.html"    class="sb-item active"><span class="icon">📄</span> Past Papers</a>
+      <a href="mocktest.html"  class="sb-item"><span class="icon">🧪</span> Mock Tests</a>
+      <a href="chat.html"      class="sb-item"><span class="icon">🤖</span> AI Chatbot</a>
+      <a href="expert.html"    class="sb-item"><span class="icon">🎫</span> Expert Help</a>
+    </nav>
+    <div class="sb-footer"><a href="#" class="sb-logout" onclick="logout()">← Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left"><h1>Past Paper Repository</h1><p>500+ papers across all subjects</p></div>
+      <div class="topbar-right"><div class="topbar-avatar">A</div></div>
+    </div>
+    <div class="page-body">
+      <!-- Filters -->
+      <div class="filter-bar">
+        <select id="filterSubject" onchange="filterPapers()">
+          <option value="">All Subjects</option>
+          <option>Physics</option><option>Mathematics</option>
+          <option>Chemistry</option><option>Biology</option><option>Economics</option>
+        </select>
+        <select id="filterLevel" onchange="filterPapers()">
+          <option value="">All Levels</option>
+          <option>O Level</option><option>A Level</option>
+        </select>
+        <select id="filterYear" onchange="filterPapers()">
+          <option value="">All Years</option>
+          <option>2023</option><option>2022</option><option>2021</option><option>2020</option>
+        </select>
+        <select id="filterSession" onchange="filterPapers()">
+          <option value="">All Sessions</option>
+          <option>May/June</option><option>Oct/Nov</option>
+        </select>
+        <input type="text" id="searchInput" placeholder="🔍  Search papers..." oninput="filterPapers()" style="flex:2;min-width:200px"/>
+      </div>
+
+      <!-- Papers Grid -->
+      <div class="papers-grid" id="papersGrid">
+        <!-- Dynamically rendered -->
+      </div>
+      <div class="empty-state hidden" id="noResults">
+        <div class="emoji">📄</div>
+        <h3>No papers found</h3>
+        <p>Try adjusting your filters or search term.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+requireAuth();
+
+const PAPERS = [
+  { subject:'Physics',     level:'A Level', paper:'Paper 1 – MCQ',       year:'2023', session:'May/June', type:'45 questions', dur:'40 mins', color:'#1757C8' },
+  { subject:'Physics',     level:'A Level', paper:'Paper 2 – Structured', year:'2023', session:'May/June', type:'Structured',   dur:'90 mins', color:'#1757C8' },
+  { subject:'Mathematics', level:'A Level', paper:'Paper 1 – Pure Maths', year:'2023', session:'Oct/Nov',  type:'Full paper',   dur:'120 mins',color:'#1EBA7D' },
+  { subject:'Mathematics', level:'A Level', paper:'Paper 2 – Statistics', year:'2022', session:'May/June', type:'Full paper',   dur:'75 mins', color:'#1EBA7D' },
+  { subject:'Chemistry',   level:'O Level', paper:'Paper 1 – MCQ',        year:'2022', session:'May/June', type:'40 questions', dur:'45 mins', color:'#EC4242' },
+  { subject:'Chemistry',   level:'A Level', paper:'Paper 2 – Theory',     year:'2023', session:'Oct/Nov',  type:'Structured',  dur:'90 mins', color:'#EC4242' },
+  { subject:'Biology',     level:'O Level', paper:'Paper 2 – Theory',     year:'2022', session:'Oct/Nov',  type:'Structured',  dur:'75 mins', color:'#7B2FED' },
+  { subject:'Biology',     level:'A Level', paper:'Paper 1 – MCQ',        year:'2021', session:'May/June', type:'40 questions', dur:'45 mins', color:'#7B2FED' },
+  { subject:'Economics',   level:'A Level', paper:'Paper 3 – Essays',     year:'2023', session:'May/June', type:'Essay Qs',    dur:'90 mins', color:'#FAA11C' },
+  { subject:'Economics',   level:'A Level', paper:'Paper 2 – Data',       year:'2022', session:'Oct/Nov',  type:'Data response',dur:'60 mins',color:'#FAA11C' },
+];
+
+function levelBadgeClass(level) {
+  return level === 'A Level' ? 'badge-blue' : 'badge-purple';
+}
+
+function renderPapers(papers) {
+  const grid = document.getElementById('papersGrid');
+  const empty = document.getElementById('noResults');
+  if (!papers.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  grid.innerHTML = papers.map(p => `
+    <div class="paper-card">
+      <div class="pc-top" style="background:${p.color}"></div>
+      <div class="pc-body">
+        <div class="pc-meta">
+          <span class="badge ${levelBadgeClass(p.level)}">${p.level}</span>
+          <span class="pc-year">${p.year} · ${p.session}</span>
+        </div>
+        <h3>${p.subject}</h3>
+        <p class="pc-paper">${p.paper}</p>
+        <p class="pc-detail">📋 ${p.type} &nbsp;·&nbsp; ⏱ ${p.dur}</p>
+        <div class="pc-actions">
+          <button class="btn btn-primary btn-sm" onclick="downloadPaper('${p.subject}','${p.year}')">⬇ Download PDF</button>
+          <button class="btn btn-outline btn-sm">👁 Preview</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterPapers() {
+  const subj    = document.getElementById('filterSubject').value;
+  const level   = document.getElementById('filterLevel').value;
+  const year    = document.getElementById('filterYear').value;
+  const session = document.getElementById('filterSession').value;
+  const q       = document.getElementById('searchInput').value.toLowerCase();
+  renderPapers(PAPERS.filter(p =>
+    (!subj    || p.subject === subj) &&
+    (!level   || p.level   === level) &&
+    (!year    || p.year    === year) &&
+    (!session || p.session === session) &&
+    (!q || `${p.subject} ${p.paper} ${p.year}`.toLowerCase().includes(q))
+  ));
+}
+
+async function downloadPaper(subject, year) {
+  showToast(`Downloading ${subject} ${year} paper...`, 'default');
+  try {
+    // Backend call: GET /api/papers/download?subject=Physics&year=2023
+    const data = await api(`/papers/download?subject=${encodeURIComponent(subject)}&year=${year}`);
+    if (data?.url) window.open(data.url, '_blank');
+    else showToast('Download started!', 'success');
+  } catch {
+    showToast('Could not connect to server. Demo mode.', 'warning');
+  }
+}
+
+renderPapers(PAPERS);
+</script>
+</body>
+</html>

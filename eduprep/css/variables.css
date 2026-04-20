@@ -1,0 +1,51 @@
+/* ═══════════════════════════════════════════════
+   EduPrep AI — Design Tokens & Global Reset
+═══════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px; }
+a { text-decoration: none; color: inherit; }
+ul, ol { list-style: none; }
+input, select, textarea, button { font-family: inherit; font-size: inherit; }
+img { max-width: 100%; display: block; }
+button { cursor: pointer; }
+
+:root {
+  --primary:     #1757C8;
+  --primary-dk:  #0D3389;
+  --primary-lt:  #E8EFFC;
+  --accent:      #FAA11C;
+  --accent-dk:   #c07000;
+  --green:       #1EBA7D;
+  --green-lt:    #E8F8F2;
+  --red:         #EC4242;
+  --red-lt:      #FEF0F0;
+  --purple:      #7B2FED;
+  --cyan:        #00A8C6;
+
+  --dark:        #141624;
+  --text:        #141624;
+  --muted:       #8F92A6;
+  --bg:          #F7F7FF;
+  --surface:     #FFFFFF;
+  --border:      #ECEDF5;
+
+  --sidebar-w:   230px;
+  --sidebar-bg:  #141624;
+  --topbar-h:    64px;
+
+  --r:    12px;
+  --r-sm: 8px;
+  --r-lg: 16px;
+
+  --shadow:    0 4px 24px rgba(0,0,0,.07);
+  --shadow-sm: 0 2px 10px rgba(0,0,0,.05);
+  --shadow-md: 0 8px 32px rgba(0,0,0,.10);
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
